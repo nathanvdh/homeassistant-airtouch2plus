@@ -1,4 +1,12 @@
-"""Make the bundled airtouch2 library importable as `airtouch2` in tests."""
+"""Make the bundled airtouch2 library importable as `airtouch2` in tests.
+
+The bundled copy is the master copy of the library since v0.5.0. Its tests
+are in tests/library (moved from aramshaw/airtouch2-python).
+
+Note: the component folder also holds select.py, sensor.py etc. They would
+shadow stdlib modules of the same name if imported after this point; pytest
+and pytest-asyncio load asyncio (and so select) before conftest, so it is safe.
+"""
 import os
 import sys
 
