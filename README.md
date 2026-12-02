@@ -2,7 +2,7 @@
 
 **This is a fork of [nathanvdh's AirTouch 2+ integration](https://github.com/nathanvdh/homeassistant-airtouch2plus) with connection-reliability fixes and extra features.** It exists so the fixes can be run and soak-tested while they are contributed back upstream ([PR #18](https://github.com/nathanvdh/airtouch2-python/pull/18)). Once merged upstream, that's the place to be.
 
-> Active development happens on the `feat/favourites-and-console-temp` branch; `master` deliberately mirrors upstream. HACS installs from [releases](https://github.com/aramshaw/homeassistant-airtouch2plus/releases), which are cut from the feature branch.
+> Development happens on `master`. Home Assistant's Marketplace (formerly HACS) installs from [releases](https://github.com/aramshaw/homeassistant-airtouch2plus/releases), which are cut from `master`. What changed in each release: [CHANGELOG.md](CHANGELOG.md).
 
 ## What's different from upstream
 
