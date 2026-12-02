@@ -3,6 +3,7 @@ from __future__ import annotations
 
 # Use the airtouch2 library bundled in this integration (no pip/git needed at
 # install time). This must run before importing airtouch2.
+import logging
 import os
 import sys
 
@@ -14,8 +15,12 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .const import DOMAIN
+from .zone_migration import migrate_zone_devices
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.CLIMATE, Platform.FAN, Platform.SELECT, Platform.SENSOR]
 
@@ -35,6 +40,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             raise ConfigEntryNotReady("No AC units were found")
         hass.data[DOMAIN][entry.entry_id] = client
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        # Zones now sit on the aircon device: keep their rooms, drop the old
+        # per-zone devices (#11). Runs after the platforms have registered them.
+        # Housekeeping only, so a failure is logged, not fatal.
+        try:
+            migrate_zone_devices(
+                dr.async_get(hass), er.async_get(hass), er.async_entries_for_device,
+                client.groups_by_id,
+            )
+        except Exception:
+            _LOGGER.exception("Could not move AirTouch zones onto the aircon device")
     except BaseException:
         # Incomplete setup (including a timeout) must not leave TCP tasks or
         # sockets behind when Home Assistant retries the config entry.

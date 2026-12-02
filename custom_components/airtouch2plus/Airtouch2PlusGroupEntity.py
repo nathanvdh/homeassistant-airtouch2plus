@@ -46,13 +46,9 @@ class AirTouch2PlusGroupEntity(FanEntity):
 
     @property
     def device_info(self) -> DeviceInfo:
-        """Return device info for this device."""
-        return DeviceInfo(
-            identifiers={(DOMAIN, self.unique_id)},
-            name=self.name,
-            manufacturer="Polyaire",
-            model="Airtouch 2+",
-        )
+        """Put the zone on the aircon device, so its page shows every zone (#11)."""
+        ac_id = next(iter(self._group._client.aircons_by_id))
+        return DeviceInfo(identifiers={(DOMAIN, f"at2plus_ac_{ac_id}")})
 
     @property
     def available(self) -> bool:

@@ -10,7 +10,13 @@ and pytest-asyncio load asyncio (and so select) before conftest, so it is safe.
 import os
 import sys
 
+import ha_stubs
+
 sys.path.insert(
     0,
     os.path.join(os.path.dirname(__file__), "..", "custom_components", "airtouch2plus"),
 )
+# The repo root, so entity tests can import custom_components.airtouch2plus.
+sys.path.insert(1, os.path.join(os.path.dirname(__file__), ".."))
+# Home Assistant is not installed here; entity tests use stand-ins (ha_stubs.py).
+ha_stubs.install()
