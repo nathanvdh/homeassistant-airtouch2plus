@@ -25,6 +25,8 @@ class AirTouch2PlusGroupEntity(FanEntity):
     # Entity attributes:
     #
     _attr_should_poll: bool = False
+    # The console moves dampers in 5% steps.
+    _attr_speed_count: int = 20
 
     #
     # Entity overrides:

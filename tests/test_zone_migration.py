@@ -32,6 +32,9 @@ class FakeEntityRegistry:
         for key, value in changes.items():
             setattr(self.entries[entity_id], key, value)
 
+    def async_remove(self, entity_id):
+        del self.entries[entity_id]
+
 
 def entries_for_device(registry, device_id, include_disabled_entities=False):
     return [e for e in registry.entries.values() if e.device_id == device_id]
@@ -56,11 +59,43 @@ def run(devices, entries, group_ids):
 def test_zone_entities_take_the_old_zone_device_area():
     _, ent_reg = run(
         [device("old0", 0, "living_room")],
-        [entry("fan.living", "at2plus_group_0"), entry("sensor.living_damper", "at2plus_group_0_damper")],
+        [entry("fan.living", "at2plus_group_0"), entry("number.living_damper", "at2plus_group_0_damper")],
         [0],
     )
     assert ent_reg.async_get("fan.living").area_id == "living_room"
-    assert ent_reg.async_get("sensor.living_damper").area_id == "living_room"
+    assert ent_reg.async_get("number.living_damper").area_id == "living_room"
+
+
+def test_damper_slider_takes_its_zone_area():
+    _, ent_reg = run(
+        [],
+        [entry("fan.living", "at2plus_group_0", area_id="living_room"),
+         entry("number.living_damper", "at2plus_group_0_damper")],
+        [0],
+    )
+    assert ent_reg.async_get("number.living_damper").area_id == "living_room"
+
+
+def test_damper_slider_keeps_an_area_set_on_it():
+    _, ent_reg = run(
+        [],
+        [entry("fan.living", "at2plus_group_0", area_id="living_room"),
+         entry("number.living_damper", "at2plus_group_0_damper", area_id="lounge")],
+        [0],
+    )
+    assert ent_reg.async_get("number.living_damper").area_id == "lounge"
+
+
+def test_old_damper_sensor_is_removed():
+    _, ent_reg = run(
+        [],
+        [entry("fan.living", "at2plus_group_0"),
+         entry("sensor.living_damper", "at2plus_group_0_damper"),
+         entry("number.living_damper", "at2plus_group_0_damper")],
+        [0],
+    )
+    assert ent_reg.async_get("sensor.living_damper") is None
+    assert ent_reg.async_get("number.living_damper") is not None
 
 
 def test_an_area_already_set_on_the_entity_is_kept():

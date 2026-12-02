@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from datetime import timedelta
 
-from airtouch2.at2plus import At2PlusClient, At2PlusGroup
+from airtouch2.at2plus import At2PlusClient
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -12,7 +12,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, UnitOfTemperature, UnitOfTime
+from homeassistant.const import UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -28,16 +28,13 @@ async def async_setup_entry(
     config_entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up AirTouch 2+ sensors: connection uptime, zone dampers, consoles.
+    """Set up AirTouch 2+ sensors: connection uptime and consoles.
 
     Console temperatures arrive in the (unsolicited) 0x2B status, which may not
     have been received yet at setup, so sensors are added as consoles appear.
     """
     client: At2PlusClient = hass.data[DOMAIN][config_entry.entry_id]
     async_add_entities([AirTouchConnectionUptime(client)])
-    async_add_entities(
-        AirTouch2PlusZoneDamper(group) for group in client.groups_by_id.values()
-    )
     added: set[int] = set()
 
     @callback
@@ -92,45 +89,6 @@ class AirTouch2PlusConsoleTemperature(SensorEntity):
             self._client.add_connection_callback(self.async_write_ha_state)
         )
 
-class AirTouch2PlusZoneDamper(SensorEntity):
-    """A zone's damper opening, as a plain % that graphs in History (#11).
-
-    Reads 0 while the zone is off: the app shows OFF and no air flows, even
-    though the controller keeps the last damper setting.
-    """
-
-    _attr_should_poll = False
-    _attr_native_unit_of_measurement = PERCENTAGE
-    _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_icon = "mdi:valve"
-
-    def __init__(self, group: At2PlusGroup) -> None:
-        self._group = group
-        self._ac_id = next(iter(group._client.aircons_by_id))
-        self._attr_unique_id = f"at2plus_group_{group.status.id}_damper"
-
-    @property
-    def name(self) -> str:
-        zone = self._group.name if self._group.name is not None else f"Group {self._group.status.id}"
-        return f"{zone} Damper"
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        return DeviceInfo(identifiers={(DOMAIN, f"at2plus_ac_{self._ac_id}")})
-
-    @property
-    def native_value(self) -> int:
-        return self._group.status.damp if self._group.is_on() else 0
-
-    @property
-    def available(self) -> bool:
-        return self._group._client.connected
-
-    async def async_added_to_hass(self) -> None:
-        self.async_on_remove(self._group.add_callback(self.async_write_ha_state))
-        self.async_on_remove(
-            self._group._client.add_connection_callback(self.async_write_ha_state)
-        )
 
 
 class AirTouchConnectionUptime(SensorEntity):

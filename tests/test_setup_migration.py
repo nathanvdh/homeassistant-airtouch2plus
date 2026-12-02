@@ -41,6 +41,10 @@ def test_setup_migrates_zone_devices_after_platforms_load(monkeypatch):
     assert calls == ["platforms", ("migrate", [0, 1, 2])]
 
 
+def test_the_damper_slider_platform_is_loaded():
+    assert "number" in integration.PLATFORMS
+
+
 def test_a_failed_migration_does_not_stop_the_integration(monkeypatch):
     async def forward(entry, platforms):
         pass

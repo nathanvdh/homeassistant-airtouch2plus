@@ -62,10 +62,17 @@ class UnitOfTime(enum.StrEnum):
     SECONDS = "s"
 
 
+class NumberMode(enum.StrEnum):
+    AUTO = "auto"
+    BOX = "box"
+    SLIDER = "slider"
+
+
 class Platform(enum.StrEnum):
     BINARY_SENSOR = "binary_sensor"
     CLIMATE = "climate"
     FAN = "fan"
+    NUMBER = "number"
     SELECT = "select"
     SENSOR = "sensor"
 
@@ -87,6 +94,8 @@ def install() -> None:
     _module("homeassistant.components")
     _module("homeassistant.components.fan", FanEntity=type("FanEntity", (_Entity,), {}),
             FanEntityFeature=FanEntityFeature)
+    _module("homeassistant.components.number", NumberEntity=type("NumberEntity", (_Entity,), {}),
+            NumberMode=NumberMode)
     _module("homeassistant.components.sensor", SensorEntity=type("SensorEntity", (_Entity,), {}),
             SensorDeviceClass=SensorDeviceClass, SensorStateClass=SensorStateClass)
     _module("homeassistant.config_entries", ConfigEntry=object)
