@@ -14,7 +14,7 @@ Tests and examples use made-up zones, temperatures and addresses. Analysis of re
 
 ## How the maintainer's agent sessions work
 
-This applies to the maintainer's Claude Code agent fleet, not to outside contributors (who are welcome to open issues and PRs the usual way). Changes go through an issue and `/issue-coordinator`. A maintainer session that isn't the coordinator or one of its agents files an issue for a code change; it doesn't edit application code. Planning and triage: `/pm-coordinator`.
+This applies to the maintainer's Claude Code agent fleet, not to outside contributors (who are welcome to open issues and PRs the usual way). Changes go through an issue and `/issue-coordinator`. A maintainer session that isn't the coordinator or one of its agents files an issue for a code change; it doesn't edit application code. Planning and triage: `/pm-coordinator`. The config sets `audience: public`: the fleet's public-repo rules add commit-identity and outside-PR checks on top of the list above.
 
 ## Conventions
 
@@ -42,6 +42,7 @@ trunk: master
 stack: python
 gate: python -m pytest tests
 mergeMode: always
+audience: public
 testFile: python -m pytest {file} -v
 revertPath: custom_components/airtouch2plus/
 manual: After the maintainer releases, installs through the Marketplace and restarts HA, the changed behaviour works on the real controller, all AirTouch entities are available and the HA log has no airtouch2plus errors
