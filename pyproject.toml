@@ -1,0 +1,11 @@
+[tool.ruff]
+target-version = "py312"
+# Original AirTouch 2 code. This fork doesn't use it (see REVIEW.md "Skip").
+extend-exclude = [
+    "custom_components/airtouch2plus/airtouch2/at2/",
+    "custom_components/airtouch2plus/airtouch2/protocol/at2/",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Package re-exports are intentional.
+"__init__.py" = ["F401"]

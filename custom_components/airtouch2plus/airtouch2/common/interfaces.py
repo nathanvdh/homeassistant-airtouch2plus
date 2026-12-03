@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from asyncio import Task
-from typing import Awaitable, Callable, Coroutine, Protocol, TypeVar
+from typing import Awaitable, Callable, Coroutine, TypeVar
 
 
 class Serializable(ABC):

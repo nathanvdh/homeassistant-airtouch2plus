@@ -24,7 +24,7 @@ This applies to the maintainer's Claude Code agent fleet, not to outside contrib
 - **Entity unique IDs never change.** Users' automations, helpers and dashboards use the entity IDs HA derives from them (`at2plus_ac_<n>`, `at2plus_group_<n>`, `at2plus_group_<n>_damper`, `at2plus_ac_<n>_favourite`, `at2plus_console_<n>_temperature`, `at2plus_ac_<n>_tcp_connection[_uptime]`). A change that needs a new one also migrates the registry entry.
 - **No blocking I/O in the event loop.** All controller traffic goes through the library's asyncio client.
 - **Protocol changes** are tested at the byte level against captured frames; the decoded protocol notes are in the library fork's `docs/airtouch2plus-protocol.md`.
-- Python 3.12 and 3.13 (CI matrix). Run tests with `python -m pytest tests`.
+- Python 3.12 and 3.13 (CI matrix). Run the gate (ruff, then tests) with `python scripts/check.py`; tests alone with `python -m pytest tests`.
 - Australian English in user-facing text and docs.
 
 ## Releasing (the maintainer, never an agent)
@@ -40,7 +40,7 @@ This applies to the maintainer's Claude Code agent fleet, not to outside contrib
 repo: aramshaw/homeassistant-airtouch2plus
 trunk: master
 stack: python
-gate: python -m pytest tests
+gate: python scripts/check.py
 mergeMode: always
 audience: public
 testFile: python -m pytest {file} -v

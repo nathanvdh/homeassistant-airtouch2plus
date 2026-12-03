@@ -79,12 +79,12 @@ class Header(Serializable):
                 f"Unknown message type in header ({hex(header_bytes[CommonMessageOffsets.MESSAGE_TYPE])})", exc_info=e)
             type = MessageType.UNSET
         try:
-            address_src = AddressSource(header_bytes[CommonMessageOffsets.ADDRESS])
+            AddressSource(header_bytes[CommonMessageOffsets.ADDRESS])
         except ValueError:
             # The source byte is informational and is not used to build the Header.
             # Some frames (e.g. the favourite-activation ack) carry an undocumented
             # source value (0xFD); tolerate it rather than rejecting the whole frame.
-            address_src = None
+            pass
         address_msg_type = AddressMsgType(header_bytes[CommonMessageOffsets.ADDRESS+1])
         if type == MessageType.CONTROL_STATUS:
             if (address_msg_type != AddressMsgType.NORMAL):
@@ -92,7 +92,6 @@ class Header(Serializable):
         elif type == MessageType.EXTENDED:
             if (address_msg_type != AddressMsgType.EXTENDED):
                 raise ValueError(f"Message address value is invalid: {header_bytes.hex(':')}")
-        id = header_bytes[CommonMessageOffsets.MESAGE_ID]
         data_length = int.from_bytes(
             header_bytes[CommonMessageOffsets.DATA_LENGTH:CommonMessageOffsets.DATA], 'big')
         return Header(address_msg_type, type, data_length, True)

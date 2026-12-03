@@ -1,4 +1,3 @@
-from pprint import pprint
 import unittest
 
 from airtouch2.protocol.at2plus.messages.GroupNames import RequestGroupNamesMessage, group_names_from_subdata

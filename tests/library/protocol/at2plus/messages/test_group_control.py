@@ -1,5 +1,4 @@
 import unittest
-from airtouch2.protocol.at2plus.constants import Limits
 
 from airtouch2.protocol.at2plus.control_status_common import CONTROL_STATUS_SUBHEADER_LENGTH, ControlStatusSubHeader, ControlStatusSubType, SubDataLength
 from airtouch2.protocol.at2plus.enums import GroupSetDamper, GroupSetPower
